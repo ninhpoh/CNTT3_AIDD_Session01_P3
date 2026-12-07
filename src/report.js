@@ -3,11 +3,13 @@ const { todayLocal, overdue } = require('./filters');
 // Báo cáo tuần cho chị Linh: tổng số việc, đã xong, quá hạn, chưa có hạn và việc gần nhất phải làm.
 function weeklyReport(tasks, now) {
   const today = todayLocal(now);
-  const done = tasks.filter(t => t.done).length;
+  const done = tasks.filter(t => t.done === true).length;
   const late = overdue(tasks, now).length;
   const noDue = tasks.filter(t => !t.due).length;
-  const sorted = tasks.sort((a, b) => a.due.localeCompare(b.due));
-  const next = sorted.find(t => !t.done && t.due >= today);
+  const upcoming = tasks
+    .filter(t => !t.done && Boolean(t.due) && t.due >= today)
+    .sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+  const next = upcoming[0];
   const nextTitle = next ? next.title : 'không có';
   return `Tổng ${tasks.length} · Xong ${done} · Quá hạn ${late} · Chưa có hạn ${noDue} · Gần nhất: ${nextTitle}`;
 }
